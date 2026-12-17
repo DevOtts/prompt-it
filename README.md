@@ -197,6 +197,10 @@ The skill is deliberately small: the load-bearing rules live in a **hard-rules b
 - **review-it → prompt-it → main thread** — after a QA pass reports gaps, Mode 2 writes the evidence-cited continuation prompt that drives the next iteration.
 - **Distinct from `/next-session-prompt`** — that skill hands off a *finished* plan/spec; `prompt-it` compiles *new* intent (Mode 1) or *post-review* continuations (Mode 2).
 
+## Where files go
+
+prompt-it writes nothing to disk. It reads what other stages left, from the one `.do-it/` home: build state in `.do-it/build/state/`, build reports and lessons in `.do-it/build/reports/`, review reports in `.do-it/review/state/`, plan state in `.do-it/plan/`, and the session ledger in `.agents/history/` (`index.md`, falling back to `INDEX.md`). Projects not yet migrated keep their old folders (`.taskstate/`, `.build-it-reports/`, `.review-it/`, `.plan-it/`) until `do-it migrate`; prompt-it reads whichever one holds files. A prompt saved as a file carries OKF frontmatter, `type: Prompt`.
+
 ## Platform compatibility
 
 `prompt-it` is native on **Claude Code** and portable everywhere the `SKILL.md` standard is understood — **Cursor, OpenAI Codex, VS Code + GitHub Copilot, OpenCode, Windsurf, Zed, Gemini CLI, Cline, Amp, Warp**, and any agent that reads a skill/rules file. The workflow is model-agnostic in shape; deep layered rule-following runs best on a frontier-tier model (the tier your session already uses), and the skill states its output discipline mechanically so lighter models comply too.
