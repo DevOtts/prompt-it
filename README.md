@@ -87,6 +87,8 @@ You type *"add MCP support to the brain."* Pasted straight into a build agent, t
 
 That's it. Type `/prompt-it` followed by your rough ask, or just describe what you want and ask for "the prompt for it." `prompt-it` shares the `devotts` marketplace with `plan-it`, `build-it`, and `review-it` — if you've already added any of them, `/plugin install prompt-it@devotts` is all you need.
 
+**Slash menu with do-it.** If the do-it conductor plugin is also installed and enabled, a SessionStart hook hides `/prompt-it` from the slash menu, because do-it already offers it as `/do-it:prompt-it`. Standalone installs keep `/prompt-it` as before. Force either way with `IT_COMPANION_MENU=show` or `IT_COMPANION_MENU=hide`.
+
 ### Cursor · Codex · VS Code + Copilot · Others
 
 ```sh
