@@ -3,6 +3,17 @@
 All notable changes to prompt-it are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## 1.1.0 — 2026-12-17
+
+Menu visibility when the do-it conductor is installed. No change to routing, modes or the `▶` delivery line.
+
+- **New SessionStart hook** (`plugins/prompt-it/hooks/menu-visibility.mjs`, registered in `hooks/hooks.json`). While the do-it plugin is installed and enabled, it sets `user-invocable: false` on the installed `prompt-it` skill, so `/prompt-it` leaves the slash menu; do-it already offers the same stage as `/do-it:prompt-it`. The skill stays callable by name either way.
+- **Standalone installs are unaffected.** Without do-it (or with it disabled) the hook keeps or restores `user-invocable: true`, so `/prompt-it` stays in the menu.
+- Edits only the installed copy under `<config>/plugins/cache/`, never a dev checkout, and never fails the session. Only the `prompt-it` skill is toggled.
+- **Override:** set `IT_COMPANION_MENU=show` or `IT_COMPANION_MENU=hide` to force the menu entry regardless of do-it.
+- Tests: `hooks/menu-visibility.test.mjs` (`node --test plugins/prompt-it/hooks/menu-visibility.test.mjs`).
+- Version bump in `plugin.json`, `marketplace.json` and both `SKILL.md` frontmatters (1.1.0). No other commits on `main` since v1.0.0.
+
 ## 1.0.0 — 2026-10-14
 
 Major release: the first stable prompt-it. No new behavior beyond what this branch already carries; the major bump marks the lifecycle family (prompt-it, plan-it, build-it, review-it, conclude-it, parallel-lifecycle) moving together to a stable, mutually pinned set.
