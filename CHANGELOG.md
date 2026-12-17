@@ -3,6 +3,13 @@
 All notable changes to prompt-it are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## 1.1.1 — 2026-12-17
+
+Fix for the 1.1.0 menu hook: it never ran in whole-repo installs.
+
+- **Whole-repo installs.** When a marketplace installs the whole repo (the do-it `devotts` marketplace does), the plugin root is the repo root and the loaded skill is the root `SKILL.md`. A repo-root `hooks/hooks.json` now registers the same script, and the hook also toggles the root `SKILL.md` when its `name` matches. Checked in real sessions: hidden while do-it is enabled, restored after it is disabled.
+- Tests: MV-10 (root SKILL.md toggled, a foreign root SKILL.md left alone) and MV-11 (symlinked config dir).
+
 ## 1.1.0 — 2026-12-17
 
 Menu visibility when the do-it conductor is installed. No change to routing, modes or the `▶` delivery line.
