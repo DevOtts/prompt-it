@@ -14,7 +14,7 @@ description: >-
   handoffs of a finished PRD/spec — that is /next-session-prompt; prompt-it compiles NEW intent
   (Mode 1) or post-REVIEW continuations (Mode 2). Do not auto-trigger on ordinary task requests:
   the user must be asking for a prompt, not for the work itself.
-version: 1.1.1
+version: 1.2.0
 license: MIT
 author: DevOtts
 author_url: https://github.com/DevOtts
@@ -62,9 +62,23 @@ prompt-it belongs to the *-it family (plan-it → build-it → review-it). Each 
 - **NEVER emit persistence contracts, stop conditions, or autonomy clauses for harness targets** — build-it owns run state and stop/permission semantics. (Bare targets are the exception — see targets.md.)
 - **Preserve intent**: never silently expand or shrink the user's scope. A one-line ask does not come back as a three-page spec unless the complexity is genuinely there.
 
+## Where files go
+
+prompt-it writes nothing to disk; it reads what other stages left, through the one-home layout. Read these folders, in this order, and treat a missing one as "not there", never as an error:
+
+| What | Where (one home) | Old folder, until `do-it migrate` |
+|---|---|---|
+| Build run state (`evidence.md`, `decisions.md`, `run-memory.md`) | `.do-it/build/state/` | `.taskstate/` |
+| Build reports, `lessons.md` | `.do-it/build/reports/` | `.build-it-reports/`, then `.fable-it-reports/` (read-only) |
+| Review reports and findings | `.do-it/review/state/` | `.review-it/` |
+| Plan state and packages | `.do-it/plan/` | `.plan-it/` |
+| Session-history ledger | `.agents/history/index.md` | `INDEX.md` in the same folder |
+
+Projects not yet migrated keep their old folder (e.g. `.taskstate/`) until `do-it migrate`; the scripts pick the right one. Decide per folder: if the new folder holds files, read it; else read the old one. Never merge the two. When `DO_IT_HOME` is set it is the home itself. A saved prompt (when the user asks for the prompt as a file) is Markdown and starts with OKF frontmatter, `type: Prompt`, `title`, `description`, `tags`, `generated: { by: "prompt-it/1.2.0", at: "<ISO-8601>" }`.
+
 ## Mode detection
 
-- **Mode 2 (post-review continuation)** when: a review-it / QA report or findings list exists in the conversation or is pointed at (`.review-it/`, `.build-it-reports/`, qa findings), or the user says "continuation prompt", "iteration prompt", "answer the review".
+- **Mode 2 (post-review continuation)** when: a review-it / QA report or findings list exists in the conversation or is pointed at (`.do-it/review/state/`, `.do-it/build/reports/`, qa findings), or the user says "continuation prompt", "iteration prompt", "answer the review".
 - **Mode 1 (new-session compiler)** otherwise: the user hands you a rough/simple ask and wants the optimized prompt.
 - Post-planning handoff of a finished spec → route the user to `/next-session-prompt` and stop.
 
@@ -88,7 +102,7 @@ If the rough prompt is already clear, scoped, and routed — target obvious, goa
 ### 3. Author-context extraction
 Recover what's in the user's head, cheapest source first:
 1. **The conversation itself** — evidence they've already shown (URLs, screenshots, file mentions, frustrations).
-2. **Cheap lookups** — `.agents/history/INDEX.md` for the session alias they're gesturing at; `ls`/`grep` for the file/pattern they half-named; CLAUDE.md for standing constraints.
+2. **Cheap lookups** — `.agents/history/index.md` (older ledgers: `INDEX.md`) for the session alias they're gesturing at; `ls`/`grep` for the file/pattern they half-named; CLAUDE.md for standing constraints.
 3. **≤3 grounded questions** — only for what lookups cannot resolve, each with concrete options drawn from what you found ("Which auth flow do you mean: `src/auth/session.ts` or the SSO path in `sso/`?"), never open-ended "what did you mean?".
 
 **The question gate (hard rule — no exceptions, no context-detection).** Questions may ACCOMPANY the output, never REPLACE it. In every invocation, in every mode, you emit the full output contract (prompt block + 🎯 + 💡) FIRST: every unresolved point becomes an inline flagged assumption `(assumed: X — flag if wrong)` inside the prompt block, surfaced in the 💡 line. If (and only if) the session is live-interactive and an answer would materially change the prompt, you may APPEND up to 3 grounded questions AFTER the output contract as optional refinements ("answer these and I'll tighten the prompt"). Do not try to judge whether the context is interactive — emit-first is unconditional; ending any invocation with questions and no prompt block is a contract violation.
@@ -96,7 +110,7 @@ Recover what's in the user's head, cheapest source first:
 Apply the Karpathy goal question to yourself: what *decision or outcome* is behind the stated task? `/goal` carries the outcome, not the chore.
 
 ### 4. Pointer validation
-Every pointer that goes into the prompt gets verified in seconds: `@file` refs exist on disk; `/read-chat` aliases match a ledger card in `.agents/history/INDEX.md`; the named pattern-to-imitate file is real. A prompt with a dead pointer is worse than a prompt with no pointer — the downstream session burns its first turns on a ghost. Drop or fix anything that fails; say so in the 💡 note if it changes the prompt materially.
+Every pointer that goes into the prompt gets verified in seconds: `@file` refs exist on disk; `/read-chat` aliases match a ledger card listed in `.agents/history/index.md` (older ledgers: `INDEX.md`); the named pattern-to-imitate file is real. A prompt with a dead pointer is worse than a prompt with no pointer — the downstream session burns its first turns on a ghost. Drop or fix anything that fails; say so in the 💡 note if it changes the prompt materially.
 
 **Cross-tree pointers:** a pointer outside the current working tree (another repo, another machine) that you cannot cheaply validate is KEPT, explicitly marked `(unvalidated — target session must confirm this path first)` — never block the compile on it, and never emit it as if verified. Only same-tree pointers that fail validation get dropped or fixed.
 
