@@ -3,6 +3,22 @@
 All notable changes to prompt-it are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## 1.2.0 — 2026-12-17
+
+One-home layout (do-it 1.2.0 wave, CONTRACT v1.0). Prose-only: prompt-it has no scripts that touch these folders, so the
+`do-it-paths` module is not vendored; the paths are documented in SKILL.md instead.
+
+### Changed
+- SKILL.md reads the other stages' outputs from the one home: `.do-it/build/state/`, `.do-it/build/reports/`,
+  `.do-it/review/state/`, `.do-it/plan/`. The old folders (`.taskstate/`, `.build-it-reports/`, `.fable-it-reports/`,
+  `.review-it/`, `.plan-it/`) are read until `do-it migrate`, decided per folder, never merged.
+- The session ledger is read from `.agents/history/index.md`, falling back to `INDEX.md`.
+- A prompt saved as a file starts with OKF v0.3 frontmatter (`type: Prompt`).
+
+### Added
+- "Where files go" section in SKILL.md and README.
+- `tests/one-home.test.mjs`: old-prefix grep gate, version sync, ledger fallback and OKF rules present.
+
 ## 1.1.1 — 2026-12-17
 
 Fix for the 1.1.0 menu hook: it never ran in whole-repo installs.
