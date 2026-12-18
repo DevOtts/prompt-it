@@ -1,5 +1,17 @@
 .taskstate/RUNLOCK
 .DS_Store
 .agents/
-.build-it-reports/
-.fable-it-reports/
+.build-it-reports
+.fable-it-reports
+
+# do-it one-home (migrate)
+.taskstate
+.plan-it/*.state.json
+.review-it
+.do-it/runs/
+.do-it/*/state/
+.do-it/plan/*.state.json
+.do-it/plan/state.json
+.do-it/build/reports/
+.do-it/deploy/router.lock
+.do-it/deploy/last-run.json
