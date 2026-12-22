@@ -3,7 +3,7 @@
 # Usage: run-eval.sh S01 <outdir>
 set -u
 SID="$1"; OUTDIR="$2"
-cd <workspace>/prompt-it
+cd "$(dirname "$0")/../.."
 { printf '/prompt-it '; cat "eval/runs/.samples/${SID}.txt"; } | claude -p --model "${EVAL_MODEL:-sonnet}" \
   --allowedTools "Read,Glob,Grep,Bash(ls:*),Bash(grep:*),Bash(cat:*),Bash(head:*),Bash(find:*),Bash(wc:*)" \
   > "${OUTDIR}/${SID}.md" 2>"${OUTDIR}/${SID}.err"
